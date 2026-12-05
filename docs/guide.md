@@ -51,7 +51,7 @@
 
 ## 4. 在安卓手机上装 App
 
-1. 从电脑或手机浏览器下载 [EchoRobot 公开版 APK](../../../releases/latest)。文件名为 `Aike-Mini-T-1.14.apk`。如果旧浏览器下载失败，用数据线把文件拷进手机的 `Download` 文件夹。
+1. 从电脑或手机浏览器下载 [EchoRobot 公开版 APK](https://github.com/echoxucy-art/EchoRobot/releases/latest)。文件名为 `Aike-Mini-T-1.15.apk`。如果旧浏览器下载失败，用数据线把文件拷进手机的 `Download` 文件夹。
 2. 从手机文件管理器打开 APK。系统如果拦截，允许当前来源安装应用。旧系统通常在「设置 → 安全 → 未知来源」，新系统按提示给打开文件的应用临时授权。装完可关闭该权限。
 3. 打开应用列表里的「爱可 Mini T」。点屏幕显示操作栏，点「助手 → 切换到小眼睛」切换机器人脸。从小眼睛页点「桌搭」可回小狐狸。
 4. 先用手机直接测试。申请录音、相机等权限时按准备使用的功能选择。转到前摄和后摄确认方向，试一次回声，听听扬声器是否清楚。
@@ -59,8 +59,10 @@
 
 ```sh
 adb devices -l
-adb install -r Aike-Mini-T-1.14.apk
+adb install -r Aike-Mini-T-1.15.apk
 ```
+
+已安装 EchoRobot 公开版 1.14 的用户可以直接覆盖安装 1.15，手机端会保留配对。
 
 出现 `unauthorized` 时，在手机上重新确认电脑授权。安装失败时先核对 Android 版本、处理器 ABI 和文件是否完整。已有私人版时，公开版可独立安装，配对和唤醒词需要重新设置。
 

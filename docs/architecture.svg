@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 836" role="img" aria-labelledby="title desc">
-  <title id="title">EchoRobot 1.14 系统架构</title>
+  <title id="title">EchoRobot 1.15 系统架构</title>
   <desc id="desc">兼容的安卓手机在本机处理唤醒、传感器与交互。配对后通过局域网连接 Mac。Mac 从哈基米读取 Codex 任务，通过 WebRTC 传输语音，通过临时 Codex 会话识别相机帧。遥控器直接控制底盘和俯仰舵机。</desc>
   <defs>
     <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#26344e" stroke-width=".5"/></pattern>
@@ -22,7 +22,7 @@
   <rect width="1200" height="836" rx="20" fill="#0f172a"/>
   <rect width="1200" height="836" rx="20" fill="url(#grid)"/>
   <text x="34" y="59" class="title">EchoRobot</text>
-  <text x="35" y="89" class="subtitle">手机桌搭 · 语音和视觉数据流 · 1.14</text>
+  <text x="35" y="89" class="subtitle">手机桌搭 · 语音和视觉数据流 · 1.15</text>
 
   <rect x="30" y="113" width="300" height="466" rx="16" class="region"/>
   <rect x="461" y="113" width="424" height="466" rx="16" class="region"/>

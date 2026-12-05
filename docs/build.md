@@ -47,8 +47,8 @@ aike_sign="$HOME/.local/share/aike-mini-t-signing"
 export MINI_T_KEYSTORE="$aike_sign/build.p12"
 export MINI_T_KEY_PASSWORD="$aike_sign/password"
 bash android/build.sh
-"$MINI_T_BUILD_TOOLS/apksigner" verify --min-sdk-version 19 --verbose Aike-Mini-T-1.14.apk
-"$ANDROID_SDK_ROOT/platform-tools/adb" install -r Aike-Mini-T-1.14.apk
+"$MINI_T_BUILD_TOOLS/apksigner" verify --min-sdk-version 19 --verbose Aike-Mini-T-1.15.apk
+"$ANDROID_SDK_ROOT/platform-tools/adb" install -r Aike-Mini-T-1.15.apk
 ```
 
 自己的签名和 GitHub Release 的签名是两套。Android 只允许以相同签名覆盖相同应用 ID，签名冲突时可改用本地测试包名。只在你知道已有设置和唤醒词会消失时再卸载旧包。应用源码在 [android/src](../android/src)，Mac 配对和语音代码在 [mac](../mac)。 [Android APK 签名文档](https://developer.android.com/tools/apksigner)

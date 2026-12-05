@@ -39,7 +39,8 @@ final class DockLiveVoice {
     private static final String PCM = "application/octet-stream";
     private static final int REPLY_RATE = 24000;
     private static final int BLOCK_MS = 120;
-    private static final int BUFFER_MS = 180;
+    private static final int BUFFER_MS = 1000;
+    private static final int PRIME_TIMEOUT_MS = 1250;
     private static final int PRIME_BYTES = REPLY_RATE * 2 * BUFFER_MS / 1000;
     private static final byte[] FLUSH = new byte[0];
     private static final Object AUDIO_ROUTE = new Object();
@@ -51,7 +52,7 @@ final class DockLiveVoice {
     private final AtomicBoolean captureStarted = new AtomicBoolean();
     private final AtomicBoolean sendingFrame = new AtomicBoolean();
     private final ExecutorService cameraSender = Executors.newSingleThreadExecutor();
-    private final LinkedBlockingDeque<byte[]> playback = new LinkedBlockingDeque<>(16);
+    private final LinkedBlockingDeque<byte[]> playback = new LinkedBlockingDeque<>(64);
     private volatile String sessionId = "";
     private volatile HttpURLConnection events;
     private volatile AudioRecord microphone;
@@ -423,7 +424,7 @@ final class DockLiveVoice {
     private byte[] prime(byte[] first) throws InterruptedException {
         ByteArrayOutputStream pcm = new ByteArrayOutputStream(PRIME_BYTES);
         pcm.write(first, 0, first.length);
-        long end = SystemClock.elapsedRealtime() + BUFFER_MS;
+        long end = SystemClock.elapsedRealtime() + PRIME_TIMEOUT_MS;
         while (!closed.get() && pcm.size() < PRIME_BYTES) {
             long remaining = end - SystemClock.elapsedRealtime();
             if (remaining <= 0) break;

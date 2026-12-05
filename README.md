@@ -15,7 +15,7 @@
 
 **先试手机，再打印。** 座舱和夹具可以按手边手机的尺寸改，品牌和型号随你选。想直接使用本项目的表情、语音和镜头功能，先用支持 ARM 32 位或 64 位、Android 4.4（API 19）及以上的手机试装 APK。所需功能在桌面上跑通后，再按手机的尺寸、开孔和重量选择支架。 [手机怎么选](docs/guide.md#1-先选手机) · [Android 版本要求](https://developer.android.com/guide/topics/manifest/uses-sdk-element) · [ARM ABI](https://developer.android.com/ndk/guides/abis)
 
-[完整制作攻略](docs/guide.md) · [夹具和打印件](print/README.md) · [系统架构](#系统架构) · [Mac 桥接配置](docs/mac-setup.md) · [从源码构建](docs/build.md) · [下载 APK 和打印包](../../releases/latest)
+[完整制作攻略](docs/guide.md) · [夹具和打印件](print/README.md) · [系统架构](#系统架构) · [Mac 桥接配置](docs/mac-setup.md) · [从源码构建](docs/build.md) · [下载 APK 和打印包](https://github.com/echoxucy-art/EchoRobot/releases/latest)
 
 ## EchoRobot 能做什么
 
@@ -54,7 +54,7 @@
 | `cad/` | 可调整手机尺寸和安装位置的 CadQuery 源码。 |
 | `docs/` | 制作与配置攻略、架构图、构建步骤和第三方来源。 |
 
-EchoRobot 是项目名，爱可是机器人名。公开版 APK 1.14 安装后显示「爱可 Mini T」，首次使用需配对和录制唤醒词。 [发布说明](docs/notices.md)
+EchoRobot 是项目名，爱可是机器人名。公开版 APK 1.15 安装后显示「爱可 Mini T」，首次使用需配对和录制唤醒词。1.15 增加了语音播放预缓冲，减少网络短时波动引起的断续。 [发布说明](docs/notices.md)
 
 ## 已经验证到哪一步
 

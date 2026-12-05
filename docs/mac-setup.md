@@ -33,7 +33,7 @@ say -v '?' | grep Tingting
 
 ## 2. 第一次启动
 
-从 EchoRobot Release 下载 `Aike-Mini-T-1.14.apk`，放到仓库的 `mac/` 目录。Mac 接有线、手机接同一个路由器的 Wi-Fi 也可以。用「系统设置 → 网络 → 当前连接 → 详细信息」查看 Mac 的局域网 IPv4 地址，或运行下面的第一条命令。
+从 EchoRobot Release 下载 `Aike-Mini-T-1.15.apk`，放到仓库的 `mac/` 目录。如果只给已配对的手机升级，直接在手机上覆盖安装 1.15 即可。若仍使用 Mac 提供的下载页面分发 APK，把上述文件放进 `mac/` 并按本页更新启动配置。Mac 接有线、手机接同一个路由器的 Wi-Fi 也可以。用「系统设置 → 网络 → 当前连接 → 详细信息」查看 Mac 的局域网 IPv4 地址，或运行下面的第一条命令。
 
 ```sh
 ipconfig getifaddr en0 || ipconfig getifaddr en1
