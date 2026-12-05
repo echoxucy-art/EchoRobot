@@ -1,0 +1,13 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.apk
+*.idsig
+*.p12
+*.jks
+.env
+.venv/
+.deps/
+.build/
+pair.key
+*.log

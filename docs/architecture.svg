@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 836" role="img" aria-labelledby="title desc">
+  <title id="title">爱可 Mini T 1.14 系统架构</title>
+  <desc id="desc">Galaxy S4 在本机处理唤醒、传感器与交互。配对后通过局域网连接 Mac。Mac 从哈基米读取 Codex 任务，通过 WebRTC 传输语音，通过临时 Codex 会话识别相机帧。遥控器直接控制底盘和俯仰舵机。</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#26344e" stroke-width=".5"/></pattern>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4 0 8z" fill="#94a3b8"/></marker>
+    <marker id="cyan" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4 0 8z" fill="#67e8f9"/></marker>
+    <style>
+      text{font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;fill:#edf2fa}
+      .title{font-size:34px;font-weight:700}.subtitle{font-size:15px;fill:#a9bdd6}
+      .region{fill:#111d30;stroke:#42536c;stroke-width:1.3;stroke-dasharray:6 4}
+      .section{font-size:17px;font-weight:700}.name{font-size:16px;font-weight:650}
+      .note{font-size:13px;fill:#c4d0e0}.edge{font-size:12px;fill:#bcd7e8}
+      .title-phone{fill:#67e8f9}.title-mac{fill:#6ee7b7}.title-cloud{fill:#fcd34d}
+      .phone{fill:#102f40;stroke:#22d3ee}.mac{fill:#122f2d;stroke:#34d399}
+      .cloud{fill:#382b1b;stroke:#fbbf24}.data{fill:#28224b;stroke:#a78bfa}
+      .hardware{fill:#202c40;stroke:#8696ad}
+      .wire{fill:none;stroke:#94a3b8;stroke-width:1.5;marker-end:url(#arrow)}
+      .both{marker-start:url(#arrow)}.lan{fill:none;stroke:#67e8f9;stroke-width:2;marker-start:url(#cyan);marker-end:url(#cyan)}
+    </style>
+  </defs>
+  <rect width="1200" height="836" rx="20" fill="#0f172a"/>
+  <rect width="1200" height="836" rx="20" fill="url(#grid)"/>
+  <text x="34" y="59" class="title">爱可 Mini T</text>
+  <text x="35" y="89" class="subtitle">Galaxy S4 桌搭 · 语音和视觉数据流 · 1.14</text>
+
+  <rect x="30" y="113" width="300" height="466" rx="16" class="region"/>
+  <rect x="461" y="113" width="424" height="466" rx="16" class="region"/>
+  <rect x="978" y="113" width="192" height="466" rx="16" class="region"/>
+  <text x="50" y="146" class="section title-phone">Galaxy S4 · Android 4.4.2</text>
+  <text x="481" y="146" class="section title-mac">Mac · 同一用户会话</text>
+  <text x="995" y="146" class="section title-cloud">互联网 · OpenAI</text>
+
+  <path d="M180 236V251" class="wire"/>
+  <path d="M180 412V387" class="wire"/>
+  <path d="M180 495V480" class="wire"/>
+  <path d="M309 322H494" class="lan"/>
+  <path d="M601 259V250H569V235" class="wire both"/>
+  <path d="M746 259V250H775V235" class="wire both"/>
+  <path d="M610 365V392H565V410" class="wire both"/>
+  <path d="M735 365V392H774V410" class="wire both"/>
+  <path d="M854 287H999" class="wire both"/>
+  <path d="M855 454H925V426H999" class="wire both"/>
+
+  <g>
+    <rect x="49" y="170" width="260" height="66" rx="9" class="phone"/>
+    <text x="179" y="197" text-anchor="middle" class="name">本机语音入口</text>
+    <text x="179" y="218" text-anchor="middle" class="note">麦克风 · 个人唤醒词 · PocketSphinx</text>
+
+    <rect x="49" y="252" width="260" height="134" rx="10" class="phone"/>
+    <text x="179" y="283" text-anchor="middle" class="name">爱可 Android APK</text>
+    <text x="179" y="309" text-anchor="middle" class="note">小狐狸桌搭 · 全屏常亮 · 小眼睛</text>
+    <text x="179" y="334" text-anchor="middle" class="note">会话气泡 · 麦克风状态 · 相机预览</text>
+    <text x="179" y="359" text-anchor="middle" class="note">AudioRecord 录音 · AudioTrack 播放</text>
+
+    <rect x="49" y="413" width="260" height="66" rx="9" class="phone"/>
+    <text x="179" y="440" text-anchor="middle" class="name">设备接口</text>
+    <text x="179" y="461" text-anchor="middle" class="note">摄像头 · 红外接近 · 姿态 · 触屏</text>
+
+    <rect x="49" y="496" width="260" height="57" rx="9" class="data"/>
+    <text x="179" y="522" text-anchor="middle" class="name">手机本地</text>
+    <text x="179" y="542" text-anchor="middle" class="note">配对设置 · 唤醒特征 · 主动拍摄的照片</text>
+  </g>
+
+  <text x="396" y="271" text-anchor="middle" class="edge">局域网 Wi-Fi</text>
+  <text x="396" y="291" text-anchor="middle" class="edge">HTTP · 18766</text>
+  <text x="396" y="311" text-anchor="middle" class="edge">配对 / Bearer</text>
+  <text x="396" y="346" text-anchor="middle" class="edge">PCM / JPEG 上传</text>
+  <text x="396" y="366" text-anchor="middle" class="edge">NDJSON / PCM 返回</text>
+  <text x="396" y="386" text-anchor="middle" class="edge">任务状态 / 历史 / 文字</text>
+
+  <g>
+    <rect x="484" y="170" width="169" height="65" rx="9" class="mac"/>
+    <text x="568" y="196" text-anchor="middle" class="name">哈基米 Agent Bus</text>
+    <text x="568" y="217" text-anchor="middle" class="note">只走 Mac 回环接口</text>
+
+    <rect x="693" y="170" width="169" height="65" rx="9" class="data"/>
+    <text x="777" y="196" text-anchor="middle" class="name">Codex 本地会话</text>
+    <text x="777" y="217" text-anchor="middle" class="note">状态文件 · 历史与续聊</text>
+
+    <rect x="494" y="260" width="360" height="105" rx="9" class="mac"/>
+    <text x="674" y="290" text-anchor="middle" class="name">爱可 Python 桥接</text>
+    <text x="674" y="315" text-anchor="middle" class="note">配对鉴权 · APK 下载 · 会话路由</text>
+    <text x="674" y="340" text-anchor="middle" class="note">Codex App Server · 音频缓冲 · 画面限频</text>
+
+    <rect x="484" y="410" width="169" height="95" rx="9" class="mac"/>
+    <text x="568" y="436" text-anchor="middle" class="name">本地单句语音</text>
+    <text x="568" y="459" text-anchor="middle" class="note">Whisper.cpp 转写</text>
+    <text x="568" y="480" text-anchor="middle" class="note">Qwen · llama.cpp · say</text>
+
+    <rect x="693" y="410" width="169" height="95" rx="9" class="mac"/>
+    <text x="777" y="436" text-anchor="middle" class="name">连续镜头</text>
+    <text x="777" y="459" text-anchor="middle" class="note">内存留最近 4 帧</text>
+    <text x="777" y="480" text-anchor="middle" class="note">画面变化 · 临时会话读图</text>
+
+    <text x="673" y="544" text-anchor="middle" class="note">Codex 新任务使用爱可独立工作目录 · 不批准交互式权限请求</text>
+  </g>
+
+  <text x="922" y="271" text-anchor="middle" class="edge">WebRTC v3</text>
+  <text x="926" y="410" text-anchor="middle" class="edge">图片 + 提问</text>
+  <rect x="999" y="250" width="152" height="82" rx="9" class="cloud"/>
+  <text x="1075" y="279" text-anchor="middle" class="name">Codex 实时语音</text>
+  <text x="1075" y="305" text-anchor="middle" class="note">原声 · 双向字幕</text>
+  <rect x="999" y="389" width="152" height="82" rx="9" class="cloud"/>
+  <text x="1075" y="419" text-anchor="middle" class="name">Codex 视觉</text>
+  <text x="1075" y="445" text-anchor="middle" class="note">画面说明 · 视觉回答</text>
+
+  <rect x="30" y="602" width="1140" height="194" rx="16" class="region"/>
+  <text x="50" y="634" class="section">车辆与机械装配</text>
+  <path d="M279 699H348" class="wire"/>
+  <path d="M631 699H704" class="wire"/>
+  <rect x="51" y="661" width="228" height="77" rx="9" class="hardware"/>
+  <text x="165" y="692" text-anchor="middle" class="name">CyberBrick 原遥控器</text>
+  <text x="165" y="716" text-anchor="middle" class="note">驾驶 · 抬升 / 回落</text>
+  <rect x="348" y="661" width="283" height="77" rx="9" class="hardware"/>
+  <text x="489" y="692" text-anchor="middle" class="name">原车接收板 · Mini T 底盘</text>
+  <text x="489" y="716" text-anchor="middle" class="note">左右履带电机 · 俯仰舵机 · 车载电源</text>
+  <rect x="704" y="661" width="441" height="77" rx="9" class="hardware"/>
+  <text x="924" y="692" text-anchor="middle" class="name">双槽底座 + 后壳 + 前面框 + Galaxy S4</text>
+  <text x="924" y="716" text-anchor="middle" class="note">座舱跟随抬升机构 · S4 用自己的电池或 USB 供电</text>
+  <text x="51" y="768" class="note">手机与车之间只有机械连接。拿掉手机，遥控驾驶与抬升依然可用。</text>
+</svg>
