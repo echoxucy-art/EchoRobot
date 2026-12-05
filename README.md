@@ -2,13 +2,20 @@
 
 找一台手边的手机，把它横着装到拓竹 CyberBrick Mini T 上。手机的屏幕是表情，摄像头是眼睛，麦克风和扬声器用来和车上的小狐狸「爱可」聊天。原来的遥控器继续负责行驶和抬升，手机跟着座舱一起抬头。
 
+<table>
+  <tr>
+    <th scope="col">小狐狸桌搭 · 实拍</th>
+    <th scope="col">小眼睛模式 · 实拍</th>
+  </tr>
+  <tr>
+    <td><img src="docs/photos/fox-mode.jpg" width="360" alt="EchoRobot 实物正在显示爱可小狐狸桌搭，前方是黄色遥控器"></td>
+    <td><img src="docs/photos/eyes-mode.jpg" width="360" alt="EchoRobot 实物切换到小眼睛模式，黑色屏幕上显示两只黄色眼睛"></td>
+  </tr>
+</table>
+
 **先试手机，再打印。** 座舱和夹具可以按手边手机的尺寸改，品牌和型号随你选。想直接使用本项目的表情、语音和镜头功能，先用支持 ARM 32 位或 64 位、Android 4.4（API 19）及以上的手机试装 APK。所需功能在桌面上跑通后，再按手机的尺寸、开孔和重量选择支架。 [手机怎么选](docs/guide.md#1-先选手机) · [Android 版本要求](https://developer.android.com/guide/topics/manifest/uses-sdk-element) · [ARM ABI](https://developer.android.com/ndk/guides/abis)
 
-[完整制作攻略](docs/guide.md) · [夹具和打印件](print/README.md) · [Mac 桥接配置](docs/mac-setup.md) · [从源码构建](docs/build.md) · [下载 APK 和打印包](../../releases/latest)
-
-![EchoRobot 系统架构图](docs/architecture.png)
-
-[查看可放大的 SVG](docs/architecture.svg)
+[完整制作攻略](docs/guide.md) · [夹具和打印件](print/README.md) · [系统架构](#系统架构) · [Mac 桥接配置](docs/mac-setup.md) · [从源码构建](docs/build.md) · [下载 APK 和打印包](../../releases/latest)
 
 ## EchoRobot 能做什么
 
@@ -26,6 +33,16 @@
 车身使用 DDWMAKER 的 **CyberBrick Mini T V1.1**。手机底座按该版本的双槽接口设计。先从原作者页面获取车体、遥控配置与装配说明，再按自己的手机选开放夹具或做全包座舱。 [MakerWorld 中国站 V1.1](https://makerworld.com.cn/zh/models/1523135-cyberbrick-mini-t-yao-kong-mi-ni-tan-ke#profileId-1664795) · [MakerWorld 国际站](https://makerworld.com/en/models/1734120-cyberbrick-mini-t-remote-controlled-mini-tank)
 
 仓库的[实装案例](docs/guide.md#8-实装案例用旧-galaxy-s4-做全包座舱)用的是一台旧 **Galaxy S4（GT-I9500）**，保留 Android 4.4.2，并为它做了带前后摄开孔的全包座舱。其他手机可以从[开放式夹具](print/README.md#开放式夹具)开始，遇到尺寸和开孔差异再改 CAD。
+
+### 小眼睛款式设计图
+
+![小眼睛模式的全包座舱设计图，展示正面开孔与背面舵机罩](docs/photos/eyes-design.jpg)
+
+## 系统架构
+
+![EchoRobot 系统架构图](docs/architecture.png)
+
+[查看可放大的 SVG](docs/architecture.svg)
 
 ## 文件在哪里
 
