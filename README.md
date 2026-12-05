@@ -1,40 +1,44 @@
-# 爱可 Mini T｜把旧 Galaxy S4 改成能看、能聊的履带桌搭
+# EchoRobot｜用手边的手机做一台会聊天的履带桌搭
 
-把闲置的 Galaxy S4 横着嵌进拓竹 CyberBrick Mini T。停车时，它是一只会眨眼、听名字、看镜头、显示 Codex 进度的小狐狸。拿起原配遥控器，照原来的方式开车和抬升，手机会跟着座舱一起仰起。手机保留原来的 Android 4.4.2，装一个 APK 就能先玩离线功能。
+找一台手边的手机，把它横着装到拓竹 CyberBrick Mini T 上。手机的屏幕是表情，摄像头是眼睛，麦克风和扬声器用来和车上的小狐狸「爱可」聊天。原来的遥控器继续负责行驶和抬升，手机跟着座舱一起抬头。
 
-**从零制作 →** [完整图文攻略](docs/guide.md) · [打印与装配](print/README.md) · [Mac 桥接配置](docs/mac-setup.md) · [从源码构建](docs/build.md) · [APK 和打印附件](../../releases/latest)
+**先试手机，再打印。** 座舱和夹具可以按手边手机的尺寸改，品牌和型号随你选。想直接使用本项目的表情、语音和镜头功能，先用支持 ARM 32 位或 64 位、Android 4.4（API 19）及以上的手机试装 APK。所需功能在桌面上跑通后，再按手机的尺寸、开孔和重量选择支架。 [手机怎么选](docs/guide.md#1-先选手机) · [Android 版本要求](https://developer.android.com/guide/topics/manifest/uses-sdk-element) · [ARM ABI](https://developer.android.com/ndk/guides/abis)
 
-![爱可 Mini T 完整系统架构](docs/architecture.png)
+[完整制作攻略](docs/guide.md) · [夹具和打印件](print/README.md) · [Mac 桥接配置](docs/mac-setup.md) · [从源码构建](docs/build.md) · [下载 APK 和打印包](../../releases/latest)
 
-[查看可放大的 SVG 架构图](docs/architecture.svg)
+![EchoRobot 系统架构图](docs/architecture.png)
 
-## 改造后能玩什么
+[查看可放大的 SVG](docs/architecture.svg)
+
+## EchoRobot 能做什么
 
 | 想做什么 | 怎么用 |
 | --- | --- |
-| 让小狐狸当屏幕表情 | 打开 App 默认进全屏常亮桌搭。轻点小狐狸打招呼，靠近再移开可以触发红外动作，触发效果取决于装壳后的传感器读数。 |
-| 按原样开车和抬头 | 用原配遥控器。舵机带动座舱，手机跟着抬起。小眼睛模式可用手机姿态做抬眼表情。 |
-| 喊名字和它说话 | 录好「爱可爱可」后唤醒，先听到本机确认音，接通后用 Codex 原声连续聊。文字显示听到声音、正在识别、思考和回答。 |
-| 手机跟着 Mac 上的任务走 | 在 Mac 开 HachimoDock，手机选择 Codex 会话。新进展弹出气泡，可以读历史、打字回复，或在手机新建会话。 |
-| 边说边看 | 通话中打开实时前摄或后摄，手机约每秒送一帧。能安静更新画面说明，也可以问「我手里是什么」「现在呢？」 |
-| 断网时继续玩 | 切到小眼睛，使用本机语音口令、回声模仿、相机、姿态和反应小游戏。 |
+| 让车有一张脸 | App 默认进入全屏小狐狸桌搭。轻点屏幕打开控件，点狐狸打招呼。在「助手」里可以切换到机器人眼睛。 |
+| 用名字唤醒 | 录好「爱可爱可」，喊醒后等到接通提示，就能用 Codex 原声连续聊天。屏幕会区分收到了声音、正在转写和正在回答。 |
+| 跟看电脑上的 Codex | Mac 运行 HachimoDock 后，手机可选会话、看进展和历史，在小气泡里查看新消息，也能打字或新建会话。 |
+| 边说边看 | 通话中开前摄或后摄，手机约每秒送一帧。画面明显变化时更新说明，也可以直接问「我手里是什么？」 |
+| 继续用原车遥控 | 原遥控器负责驾驶和舵机抬升。手机通过支架随座舱一起动。有接近传感器的手机还可以试靠近挥手，具体效果取决于装配和设备。 |
+| 离线先玩起来 | 可以先玩表情、个人口令、回声、拍照和反应小游戏。配置 Mac 后再用 Codex 和任务同步。 |
 
-## 原车从哪里下
+## 原车与实装案例
 
-这次的机械转接以 **DDWMAKER 的 CyberBrick Mini T V1.1** 的车顶双槽为基准。从原页面下载车身、遥控器配置和装配说明，改造文件只提供手机座舱与可选开放式夹具。 [MakerWorld 中国站 V1.1](https://makerworld.com.cn/zh/models/1523135-cyberbrick-mini-t-yao-kong-mi-ni-tan-ke#profileId-1664795) · [MakerWorld 国际站](https://makerworld.com/en/models/1734120-cyberbrick-mini-t-remote-controlled-mini-tank) · [Bambu Lab 的原型演示](https://www.youtube.com/watch?v=szuWZm312Fo)
+车身使用 DDWMAKER 的 **CyberBrick Mini T V1.1**。手机底座按该版本的双槽接口设计。先从原作者页面获取车体、遥控配置与装配说明，再按自己的手机选开放夹具或做全包座舱。 [MakerWorld 中国站 V1.1](https://makerworld.com.cn/zh/models/1523135-cyberbrick-mini-t-yao-kong-mi-ni-tan-ke#profileId-1664795) · [MakerWorld 国际站](https://makerworld.com/en/models/1734120-cyberbrick-mini-t-remote-controlled-mini-tank)
 
-## 仓库内容
+仓库的[实装案例](docs/guide.md#8-实装案例用旧-galaxy-s4-做全包座舱)用的是一台旧 **Galaxy S4（GT-I9500）**，保留 Android 4.4.2，并为它做了带前后摄开孔的全包座舱。其他手机可以从[开放式夹具](print/README.md#开放式夹具)开始，遇到尺寸和开孔差异再改 CAD。
+
+## 文件在哪里
 
 | 目录 | 内容 |
 | --- | --- |
-| `android/` | Android 原生 Java 源码、全屏表情和桌搭、相机、双向语音、唤醒、构建脚本。 |
-| `mac/` | Python 局域网桥接、哈基米 Agent Bus 转发、Codex App Server、实时语音和镜头处理。 |
-| `print/` | 主线座舱 3 个改造件及试配环，含可编辑 STEP、STL 和 X2D 3MF。可选六件式夹具独立放在子目录。 |
-| `cad/` | 可改尺寸的 CadQuery 生成源码。 |
-| `docs/` | 完整改造攻略、Mac 安装、源码构建、架构图及第三方来源。 |
+| `android/` | 原生 Android App，包括小狐狸表情、相机、唤醒、语音和构建脚本。 |
+| `mac/` | Python 配对桥接、HachimoDock 会话同步、Codex 语音与镜头处理。 |
+| `print/` | 开放夹具、双槽底座、案例座舱和试配环，提供 STL、STEP 和 X2D 3MF。 |
+| `cad/` | 可调整手机尺寸和安装位置的 CadQuery 源码。 |
+| `docs/` | 制作与配置攻略、架构图、构建步骤和第三方来源。 |
 
-公开安装包按 1.14 重建，使用独立应用 ID 和签名，内置提示语为通用合成音。连上 Codex 后，对话仍用 Codex 原声。已有私人版本时，请把公开版当成新 App 安装、重新配对和录唤醒词。 [第三方来源与发布说明](docs/notices.md)
+EchoRobot 是项目名，爱可是机器人名。公开版 APK 1.14 安装后显示「爱可 Mini T」，首次使用需配对和录制唤醒词。 [发布说明](docs/notices.md)
 
-## 验证范围
+## 已经验证到哪一步
 
-现有 S4 原型已跑过原遥控器行驶、舵机抬升、座舱外观和装壳前后的传感器诊断。1.14 的连续镜头在 Android 11 模拟器接真 Mac 桥接测试，常驻服务用红、蓝测试画面验证了后台自动更新、按当前画面回答和 Codex 原声回传。公开 APK 已在安卓模拟器独立安装，验证默认桌搭、两种界面切换、配对、接通 Codex 语音、显示自动画面说明和关闭镜头。S4 真机在不同光线、盖板与 Wi-Fi 环境下的表现，以文末验收表实测为准。 [完整验收表](docs/guide.md#7-验收清单)
+旧手机原型已用原遥控器验证行驶和抬升，并检查过装壳前后的传感器读数。公开 APK 在 Android 11 模拟器验证了配对、Codex 通话、自动画面说明和关闭镜头。Mac 桥接实际用红、蓝画面验证了视觉更新和语音回答。开放式夹具已经切片和提交过打印，换机后的实物夹持及语音、镜头与传感器表现请在装车后逐项检查。 [验收清单](docs/guide.md#7-验收清单)

@@ -1,8 +1,8 @@
-# 在 Mac 上配置爱可桥接
+# 在 Mac 上配置 EchoRobot 桥接
 
 [返回完整攻略](guide.md) · [构建 APK](build.md)
 
-Mac 负责三个环节。Python 给手机提供配对与传输接口。HachimoDock 给桥接提供 Codex 的会话和工作状态。ChatGPT 桌面版内置的 Codex App Server 负责实时语音与镜头识别。正式使用请让三者运行在同一个 macOS 用户下。
+EchoRobot 的 Mac 桥接负责手机配对与传输。HachimoDock 给桥接提供 Codex 的会话和工作状态。ChatGPT 桌面版内置的 Codex App Server 负责实时语音与镜头识别。正式使用请让三者运行在同一个 macOS 用户下。
 
 ## 1. 准备软件与模型
 
@@ -33,7 +33,7 @@ say -v '?' | grep Tingting
 
 ## 2. 第一次启动
 
-从 Release 下载 `Aike-Mini-T-1.14.apk`，放到仓库的 `mac/` 目录。Mac 接有线、手机接同一个路由器的 Wi-Fi 也可以。用「系统设置 → 网络 → 当前连接 → 详细信息」查看 Mac 的局域网 IPv4 地址，或运行下面的第一条命令。
+从 EchoRobot Release 下载 `Aike-Mini-T-1.14.apk`，放到仓库的 `mac/` 目录。Mac 接有线、手机接同一个路由器的 Wi-Fi 也可以。用「系统设置 → 网络 → 当前连接 → 详细信息」查看 Mac 的局域网 IPv4 地址，或运行下面的第一条命令。
 
 ```sh
 ipconfig getifaddr en0 || ipconfig getifaddr en1
@@ -42,7 +42,7 @@ ipconfig getifaddr en0 || ipconfig getifaddr en1
 AIKE_BIND_IP=192.168.1.23 bash mac/start-aike.sh
 ```
 
-脚本从 Homebrew 的 PATH 或原来本机的运行库目录找 `llama-server`。默认把文本模型开放在 Mac 自身的 `127.0.0.1:17660`，把手机桥开放在你填的私有地址和端口 18766。终端出现 `Aike installation and pairing page` 后，把它给出的完整地址复制到 S4 浏览器。
+脚本从 Homebrew 的 PATH 或原来本机的运行库目录找 `llama-server`。默认把文本模型开放在 Mac 自身的 `127.0.0.1:17660`，把手机桥开放在你填的私有地址和端口 18766。终端出现 `Aike installation and pairing page` 后，把它给出的完整地址复制到安卓手机浏览器。
 
 ## 3. 配对手机
 
@@ -101,7 +101,7 @@ launchctl print "gui/$(id -u)/local.aikeminit.bridge"
 
 | 现象 | 先这样检查 |
 | --- | --- |
-| AI 桥接未响应 | 在 S4 浏览器打开刚打印出的完整安装地址。查 Mac IP、手机是否在访客网、路由器隔离、Mac 防火墙和端口 18766。可在 Mac 用 `lsof -nP -iTCP:18766 -sTCP:LISTEN` 查看监听。 |
+| AI 桥接未响应 | 在手机浏览器打开刚打印出的完整安装地址。查 Mac IP、手机是否在访客网、路由器隔离、Mac 防火墙和端口 18766。可在 Mac 用 `lsof -nP -iTCP:18766 -sTCP:LISTEN` 查看监听。 |
 | 页面能开，桌搭没会话 | 先确认电脑的 HachimoDock 能看到原会话，且它与桥接使用同一个系统账号。查看 `~/.claw-pet/bridge-runtime/client.json` 是否由哈基米生成。它和父目录仅应允许当前用户读写，内容包含本地令牌。 |
 | 这个会话无法继续 | 在手机新开一条，确认登录可用。桌面端仍打开旧会话时，写入可能冲突。桌面消息仍可从状态和历史里查看。 |
 | 麦克风能复述，Codex 不回复 | 回声验证了录音和手机播放。进入桌搭点「跟爱可说话」，等待接通，核对当前账号语音可用及内置 CLI 存在。不要把唤醒提示音当成接通提示。 |

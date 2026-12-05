@@ -1,10 +1,10 @@
-# 从源码构建 APK 与 CAD
+# 从 EchoRobot 源码构建 APK 与 CAD
 
 [改造攻略](guide.md) · [Mac 桥接](mac-setup.md) · [授权与来源](notices.md)
 
 ## 构建安卓安装包
 
-爱可使用原生 Java，最低 API 19，目标 API 28。编译平台是 API 35，包内包含 S4 的 32 位 ARM 库和用于较新设备的 64 位 ARM 库。保留 Android 4.4 需要的 APK v1 签名。
+EchoRobot 的手机端使用原生 Java，最低 API 19，目标 API 28，编译平台为 API 35。安装包包含 `armeabi-v7a` 和 `arm64-v8a` 两套 ARM 库，并保留 Android 4.4 使用的 APK v1 签名。设备的传感器和权限会影响可用功能。
 
 在 macOS 上安装 JDK 17、[Android SDK Command-line Tools](https://developer.android.com/tools/sdkmanager)、FFmpeg 和 eSpeak NG。终端在仓库根目录。把 `ANDROID_SDK_ROOT` 换成自己的 Android SDK，或沿用 Android Studio 默认目录。
 
@@ -65,7 +65,7 @@ python3.12 -m venv .venv
 .venv/bin/python cad/enclosed/universal-phone/compact_screw_mount.py .build/open-clamp
 ```
 
-- 全包壳尺寸从 `cad/enclosed/enclosure.py` 的 `POCKET_LENGTH`、`POCKET_WIDTH`、`POCKET_DEPTH` 起改。前摄、听筒长槽、Home 开孔在 `front_camera.py`，需要实物重新定位。先重导试配环，再检查后壳和前框能否合拢。
-- 双槽底座使用同一套定位参数，但只在对应 Mini T V1.1 平台上有名义配合。新尺寸请在 CAD 中验车顶、舵机、后壳和底座的干涉。
+- 按目标手机量尺寸。全包壳的案例参数从 `cad/enclosed/enclosure.py` 的 `POCKET_LENGTH`、`POCKET_WIDTH`、`POCKET_DEPTH` 起改。前摄、听筒长槽、Home 开孔在 `front_camera.py`，需要实物重新定位。先重导试配环，再检查后壳和前框能否合拢。
+- 双槽底座按 Mini T V1.1 的车顶接口建模。新尺寸请在 CAD 中验车顶、舵机、后壳和底座的干涉。
 - 开放夹具的底座、活动夹、压板、磁吸环座可从 STEP 看配合。丝杆和方螺母的实际螺纹由 Python 生成 STL。调整范围前先检查按键、滑道限位及装配顺序。
 - 导出的几何放进切片器后，确认为毫米、贴床、外观面与载荷方向合理，再重切片。打印实际装配前先验证一件小样。

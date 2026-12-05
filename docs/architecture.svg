@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 836" role="img" aria-labelledby="title desc">
-  <title id="title">爱可 Mini T 1.14 系统架构</title>
-  <desc id="desc">Galaxy S4 在本机处理唤醒、传感器与交互。配对后通过局域网连接 Mac。Mac 从哈基米读取 Codex 任务，通过 WebRTC 传输语音，通过临时 Codex 会话识别相机帧。遥控器直接控制底盘和俯仰舵机。</desc>
+  <title id="title">EchoRobot 1.14 系统架构</title>
+  <desc id="desc">兼容的安卓手机在本机处理唤醒、传感器与交互。配对后通过局域网连接 Mac。Mac 从哈基米读取 Codex 任务，通过 WebRTC 传输语音，通过临时 Codex 会话识别相机帧。遥控器直接控制底盘和俯仰舵机。</desc>
   <defs>
     <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#26344e" stroke-width=".5"/></pattern>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4 0 8z" fill="#94a3b8"/></marker>
@@ -21,13 +21,13 @@
   </defs>
   <rect width="1200" height="836" rx="20" fill="#0f172a"/>
   <rect width="1200" height="836" rx="20" fill="url(#grid)"/>
-  <text x="34" y="59" class="title">爱可 Mini T</text>
-  <text x="35" y="89" class="subtitle">Galaxy S4 桌搭 · 语音和视觉数据流 · 1.14</text>
+  <text x="34" y="59" class="title">EchoRobot</text>
+  <text x="35" y="89" class="subtitle">手机桌搭 · 语音和视觉数据流 · 1.14</text>
 
   <rect x="30" y="113" width="300" height="466" rx="16" class="region"/>
   <rect x="461" y="113" width="424" height="466" rx="16" class="region"/>
   <rect x="978" y="113" width="192" height="466" rx="16" class="region"/>
-  <text x="50" y="146" class="section title-phone">Galaxy S4 · Android 4.4.2</text>
+  <text x="50" y="146" class="section title-phone">兼容的安卓手机 · ARM</text>
   <text x="481" y="146" class="section title-mac">Mac · 同一用户会话</text>
   <text x="995" y="146" class="section title-cloud">互联网 · OpenAI</text>
 
@@ -48,7 +48,7 @@
     <text x="179" y="218" text-anchor="middle" class="note">麦克风 · 个人唤醒词 · PocketSphinx</text>
 
     <rect x="49" y="252" width="260" height="134" rx="10" class="phone"/>
-    <text x="179" y="283" text-anchor="middle" class="name">爱可 Android APK</text>
+    <text x="179" y="283" text-anchor="middle" class="name">EchoRobot Android APK</text>
     <text x="179" y="309" text-anchor="middle" class="note">小狐狸桌搭 · 全屏常亮 · 小眼睛</text>
     <text x="179" y="334" text-anchor="middle" class="note">会话气泡 · 麦克风状态 · 相机预览</text>
     <text x="179" y="359" text-anchor="middle" class="note">AudioRecord 录音 · AudioTrack 播放</text>
@@ -79,7 +79,7 @@
     <text x="777" y="217" text-anchor="middle" class="note">状态文件 · 历史与续聊</text>
 
     <rect x="494" y="260" width="360" height="105" rx="9" class="mac"/>
-    <text x="674" y="290" text-anchor="middle" class="name">爱可 Python 桥接</text>
+    <text x="674" y="290" text-anchor="middle" class="name">EchoRobot Python 桥接</text>
     <text x="674" y="315" text-anchor="middle" class="note">配对鉴权 · APK 下载 · 会话路由</text>
     <text x="674" y="340" text-anchor="middle" class="note">Codex App Server · 音频缓冲 · 画面限频</text>
 
@@ -93,7 +93,7 @@
     <text x="777" y="459" text-anchor="middle" class="note">内存留最近 4 帧</text>
     <text x="777" y="480" text-anchor="middle" class="note">画面变化 · 临时会话读图</text>
 
-    <text x="673" y="544" text-anchor="middle" class="note">Codex 新任务使用爱可独立工作目录 · 不批准交互式权限请求</text>
+    <text x="673" y="544" text-anchor="middle" class="note">Codex 新任务使用项目独立工作目录 · 不批准交互式权限请求</text>
   </g>
 
   <text x="922" y="271" text-anchor="middle" class="edge">WebRTC v3</text>
@@ -116,7 +116,7 @@
   <text x="489" y="692" text-anchor="middle" class="name">原车接收板 · Mini T 底盘</text>
   <text x="489" y="716" text-anchor="middle" class="note">左右履带电机 · 俯仰舵机 · 车载电源</text>
   <rect x="704" y="661" width="441" height="77" rx="9" class="hardware"/>
-  <text x="924" y="692" text-anchor="middle" class="name">双槽底座 + 后壳 + 前面框 + Galaxy S4</text>
-  <text x="924" y="716" text-anchor="middle" class="note">座舱跟随抬升机构 · S4 用自己的电池或 USB 供电</text>
+  <text x="924" y="692" text-anchor="middle" class="name">双槽底座 + 夹具或座舱 + 手机</text>
+  <text x="924" y="716" text-anchor="middle" class="note">支架随舵机抬升 · 手机用电池或独立 USB 供电</text>
   <text x="51" y="768" class="note">手机与车之间只有机械连接。拿掉手机，遥控驾驶与抬升依然可用。</text>
 </svg>
