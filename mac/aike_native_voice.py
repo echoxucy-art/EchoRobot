@@ -17,14 +17,20 @@ import uuid
 
 from aike_codex import DESKTOP_CLI
 from aike_dock_vision import DockVision, LiveScene, scene_changed, scene_signature
-from aike_voice_audio import PcmConcealment, tune_realtime_receiver
+from aike_voice_audio import PcmConcealment, enable_opus_retransmission, offer_opus_recovery, tune_realtime_receiver
 from hachi_dock import DockError
 
 
 INPUT_RATE = 16000
 OUTPUT_RATE = 24000
 FRAME_BYTES = 640
+OUTPUT_INTERVAL = 0.040
+OUTPUT_START_DELAY = 0.320
+OPUS_RETRANSMISSION_WAIT = 0.350
+OUTPUT_RECOVERY_START_DELAY = 0.520
+OUTPUT_PACER_IDLE = 1.0
 OUTPUT_BATCH = OUTPUT_RATE * 2 * 40 // 1000
+OUTPUT_QUEUE_LIMIT = OUTPUT_BATCH * 50
 MAX_INPUT = FRAME_BYTES * 10
 THREAD_ID = re.compile(r"[a-f0-9-]{36}")
 VOICE_PROMPT = (
@@ -101,6 +107,7 @@ class VoiceSession:
         self.condition = threading.Condition()
         self.events = deque()
         self.audio_epoch = 0
+        self.output_start_delay = OUTPUT_START_DELAY
         self.listening = False
         self.last_input = time.monotonic()
         self.stage = "initializing"
@@ -147,8 +154,10 @@ class VoiceSession:
         except queue.Full:
             raise DockError("爱可正在看上一帧，请稍等。", 409) from None
 
-    def emit(self, kind, **data):
+    def emit(self, kind, *, audio_epoch=None, **data):
         with self.condition:
+            if audio_epoch is not None and audio_epoch != self.audio_epoch:
+                return
             if len(self.events) >= 96:
                 for index, item in enumerate(self.events):
                     if item["kind"] == "audio":
@@ -159,11 +168,11 @@ class VoiceSession:
             self.events.append({"kind": kind, **data})
             self.condition.notify_all()
 
-    def drain(self):
+    def drain(self, reason):
         with self.condition:
             self.audio_epoch += 1
             self.events = deque(item for item in self.events if item["kind"] != "audio")
-            self.events.append({"kind": "flush"})
+            self.events.append({"kind": "flush", "reason": reason})
             self.condition.notify_all()
 
     def next_event(self):
@@ -208,6 +217,7 @@ class VoiceSession:
         media_error = []
         partial = {}
         speaking = False
+        interrupted = False
         shutting_down = False
 
         def fail(error):
@@ -234,27 +244,32 @@ class VoiceSession:
 
         @channel.on("message")
         def data_message(message):
-            nonlocal speaking
+            nonlocal speaking, interrupted
             try:
                 item = json.loads(message)
             except (ValueError, TypeError):
                 return
             kind = item.get("type", "")
             if kind in {"turn.created", "response.created"}:
-                speaking = True
-                self.emit("phase", value="speaking")
+                if not speaking:
+                    speaking = True
+                    interrupted = False
+                    self.emit("phase", value="speaking")
             elif kind in {"turn.done", "response.done"}:
                 speaking = False
                 self.emit("phase", value="listening")
             elif kind in {"input_audio_buffer.speech_started", "input_audio.started", "input_transcript.added",
                           "session.input_audio.speech_started"}:
-                if speaking:
-                    self.drain()
-                self.emit("phase", value="thinking" if kind == "input_transcript.added" else "hearing")
+                # VAD can hear the phone's speaker. Wait for the server to actually
+                # cancel its output before discarding audio already on its way.
+                if not speaking:
+                    self.emit("phase", value="thinking" if kind == "input_transcript.added" else "hearing")
             elif kind in {"turn.interrupted", "turn.cancelled", "output_audio_buffer.cleared"}:
                 speaking = False
-                self.drain()
-                self.emit("phase", value="listening")
+                if not interrupted:
+                    interrupted = True
+                    self.drain(kind)
+                    self.emit("phase", value="listening")
 
         def notification(method, params):
             vision.notify(method, params)
@@ -304,7 +319,8 @@ class VoiceSession:
                 return
             self.stage = "gathering local WebRTC candidates"
             self.emit("startup", value="audio")
-            await pc.setLocalDescription(await pc.createOffer())
+            offer = await pc.createOffer()
+            await pc.setLocalDescription(offer_opus_recovery(offer) if rtp_buffer is not None else offer)
             self.stage = "asking Codex to start realtime"
             await app.request("thread/realtime/start", {
                 "threadId": self.thread_id,
@@ -318,7 +334,11 @@ class VoiceSession:
             })
             self.stage = "waiting for Codex SDP answer"
             answer_sdp = await asyncio.wait_for(answer, 28)
-            await pc.setRemoteDescription(RTCSessionDescription(sdp=answer_sdp, type="answer"))
+            remote = RTCSessionDescription(sdp=answer_sdp, type="answer")
+            if rtp_buffer is not None and enable_opus_retransmission(receiver, remote):
+                rtp_buffer.wait = OPUS_RETRANSMISSION_WAIT
+                self.output_start_delay = OUTPUT_RECOVERY_START_DELAY
+            await pc.setRemoteDescription(remote)
             self.stage = "connecting WebRTC media"
             await asyncio.wait_for(connected.wait(), 15)
             self.stage = "waiting for Codex realtime readiness"
@@ -444,39 +464,58 @@ class VoiceSession:
         conceal = PcmConcealment(OUTPUT_RATE)
         loop = asyncio.get_running_loop()
         batch = bytearray()
-        deadline = None
+        send_timer = None
+        last_packet_at = None
         epoch = self.audio_epoch
 
-        def flush():
-            nonlocal deadline
-            if deadline is not None:
-                deadline.cancel()
-                deadline = None
-            if batch and epoch == self.audio_epoch and self.ready.is_set():
-                self.emit("audio", pcm=base64.b64encode(batch).decode("ascii"))
-            batch.clear()
+        def send_batch(due):
+            nonlocal send_timer
+            send_timer = None
+            if epoch != self.audio_epoch or self.stop_requested.is_set():
+                batch.clear()
+                return
+            pcm = bytes(batch[:OUTPUT_BATCH])
+            del batch[:OUTPUT_BATCH]
+            if pcm and self.ready.is_set():
+                self.emit("audio", audio_epoch=epoch, pcm=base64.b64encode(pcm).decode("ascii"),
+                          sentAtMs=time.monotonic_ns() // 1_000_000)
+            now = loop.time()
+            # Retain the current clock through a short empty queue. Only a new
+            # burst after sustained idle needs the initial retransmission reserve.
+            if pcm or (last_packet_at is not None and now - last_packet_at < OUTPUT_PACER_IDLE):
+                # Keep the audio clock independent of delay in individual timer callbacks.
+                next_due = max(due + OUTPUT_INTERVAL, now)
+                send_timer = loop.call_at(next_due, send_batch, next_due)
 
         try:
             while not self.stop_requested.is_set():
                 received = await track.recv()
                 if epoch != self.audio_epoch:
-                    flush()
+                    if send_timer is not None:
+                        send_timer.cancel()
+                        send_timer = None
+                    batch.clear()
                     epoch = self.audio_epoch
+                    last_packet_at = None
                     resampler = AudioResampler(format="s16", layout="mono", rate=OUTPUT_RATE)
                     conceal = PcmConcealment(OUTPUT_RATE)
                 for frame in resampler.resample(received):
                     first_sample = None if frame.pts is None else round(frame.pts * frame.time_base * OUTPUT_RATE)
                     pcm = conceal.fill(first_sample, bytes(frame.planes[0])[:frame.samples * 2])
-                    batch.extend(pcm)
-                if len(batch) >= OUTPUT_BATCH:
-                    flush()
-                elif batch and deadline is None:
-                    deadline = loop.call_later(.040, flush)
+                    if self.ready.is_set():
+                        batch.extend(pcm)
+                        last_packet_at = loop.time()
+                if len(batch) > OUTPUT_QUEUE_LIMIT:
+                    del batch[:len(batch) - OUTPUT_QUEUE_LIMIT]
+                if batch and send_timer is None:
+                    due = loop.time() + self.output_start_delay
+                    send_timer = loop.call_at(due, send_batch, due)
         except MediaStreamError:
-            flush()
+            while batch and epoch == self.audio_epoch and not self.stop_requested.is_set():
+                await asyncio.sleep(OUTPUT_INTERVAL)
         finally:
-            if deadline is not None:
-                deadline.cancel()
+            if send_timer is not None:
+                send_timer.cancel()
 
 
 def pcm_track(frames):

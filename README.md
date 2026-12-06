@@ -15,7 +15,7 @@
 
 **先试手机，再打印。** 座舱和夹具可以按手边手机的尺寸改，品牌和型号随你选。想直接使用本项目的表情、语音和镜头功能，先用支持 ARM 32 位或 64 位、Android 4.4（API 19）及以上的手机试装 APK。所需功能在桌面上跑通后，再按手机的尺寸、开孔和重量选择支架。 [手机怎么选](docs/guide.md#1-先选手机) · [Android 版本要求](https://developer.android.com/guide/topics/manifest/uses-sdk-element) · [ARM ABI](https://developer.android.com/ndk/guides/abis)
 
-[完整制作攻略](docs/guide.md) · [夹具和打印件](print/README.md) · [系统架构](#系统架构) · [Mac 桥接配置](docs/mac-setup.md) · [从源码构建](docs/build.md) · [下载 APK 和打印包](https://github.com/echoxucy-art/EchoRobot/releases/latest)
+[完整制作攻略](docs/guide.md) · [夹具和打印件](print/README.md) · [系统架构](#系统架构) · [Mac 桥接配置](docs/mac-setup.md) · [从源码构建](docs/build.md) · [直接下载 1.17 APK](https://github.com/echoxucy-art/EchoRobot/releases/download/v1.17/Aike-Mini-T-1.17.apk) · [最新版与打印包](https://github.com/echoxucy-art/EchoRobot/releases/latest)
 
 ## EchoRobot 能做什么
 
@@ -54,8 +54,8 @@
 | `cad/` | 可调整手机尺寸和安装位置的 CadQuery 源码。 |
 | `docs/` | 制作与配置攻略、架构图、构建步骤和第三方来源。 |
 
-EchoRobot 是项目名，爱可是机器人名。公开版 APK 1.15 安装后显示「爱可 Mini T」，首次使用需配对和录制唤醒词。1.15 增加了语音播放预缓冲，减少网络短时波动引起的断续。 [发布说明](docs/notices.md)
+EchoRobot 是项目名，爱可是机器人名。公开版 APK 1.17 安装后显示「爱可 Mini T」，首次使用需配对和录制唤醒词。1.17 的手机端正常开播约预缓冲 180 毫秒，播放断供后会自动重新缓冲。Mac 桥接会请求重传丢失的 WebRTC 音频包，对剩余短缺口做 Opus 解码补偿。旧版升级时请同时更新手机 APK 和 Mac 桥接。 [发布说明](docs/notices.md)
 
 ## 已经验证到哪一步
 
-旧手机原型已用原遥控器验证行驶和抬升，并检查过装壳前后的传感器读数。公开 APK 在 Android 11 模拟器验证了配对、Codex 通话、自动画面说明和关闭镜头。Mac 桥接实际用红、蓝画面验证了视觉更新和语音回答。开放式夹具已经切片和提交过打印，换机后的实物夹持及语音、镜头与传感器表现请在装车后逐项检查。 [验收清单](docs/guide.md#7-验收清单)
+旧手机原型已用原遥控器验证行驶和抬升，并检查过装壳前后的传感器读数。公开 APK 在 Android 11 模拟器验证了配对、Codex 通话、自动画面说明和关闭镜头。Mac 桥接实际用红、蓝画面验证了视觉更新和语音回答。1.17 的 Galaxy S4 实装案例在三次实际 Codex 回复测试中，手机端预缓冲耗时约 160–216 毫秒，播放期间未重新缓冲。人为断流测试也确认了自动恢复。开放式夹具已经切片和提交过打印，换机后的实物夹持及语音、镜头与传感器表现请在装车后逐项检查。 [验收清单](docs/guide.md#7-验收清单)

@@ -1,12 +1,14 @@
 """Keep short Opus packet gaps from starving realtime voice playback."""
 from array import array
+from fractions import Fraction
 import warnings
 
+from aike_opus import OpusLossDecoder, SAMPLE_RATE, load_opus
 
 class RealtimeRtpBuffer:
     """Reorder complete audio packets until the missing packet's deadline."""
 
-    def __init__(self, loop, release, wait=.045):
+    def __init__(self, loop, release, wait=.080, decoder=None):
         self.loop = loop
         self.release = release
         self.wait = wait
@@ -14,40 +16,48 @@ class RealtimeRtpBuffer:
         self.source = None
         self.pending = {}
         self.deadline = None
+        self.decoder = decoder
 
     def add(self, packet, retransmitted=False):
         sequence = packet.sequence_number
         if self.source != packet.ssrc:
-            self.close()
+            self._clear_pending()
             self.source = packet.ssrc
             self.expected = sequence
         ahead = (sequence - self.expected) & 0xffff
         if ahead < 0x8000:
-            self.pending[sequence] = packet
+            self.pending.setdefault(sequence, (packet, self.loop.time()))
             self._release_ready()
-            if self.pending and self.deadline is None:
-                self.deadline = self.loop.call_later(self.wait, self._skip)
         # This buffer hands packets to the decoder through release, including on timeout.
         return False, []
 
     def _release_ready(self):
         while self.expected in self.pending:
-            self.release(self.pending.pop(self.expected))
+            packet, _ = self.pending.pop(self.expected)
+            self.release(packet)
             self.expected = (self.expected + 1) & 0xffff
-        if not self.pending and self.deadline is not None:
+        if self.deadline is not None:
             self.deadline.cancel()
             self.deadline = None
+        if self.pending:
+            _, arrived = self.pending[self._next_available()]
+            self.deadline = self.loop.call_at(arrived + self.wait, self._skip)
 
     def _skip(self):
         self.deadline = None
-        # All packets already waiting have reached their playout deadline. Skip
-        # every hole in this batch so consecutive losses do not stack up delays.
-        ordered = sorted(self.pending, key=lambda seq: (seq - self.expected) & 0xffff)
-        for sequence in ordered:
-            self.release(self.pending.pop(sequence))
-        self.expected = (ordered[-1] + 1) & 0xffff
+        # The next missing segment gets its own deadline measured from arrival.
+        self.expected = self._next_available()
+        self._release_ready()
+
+    def _next_available(self):
+        return min(self.pending, key=lambda seq: (seq - self.expected) & 0xffff)
 
     def close(self):
+        self._clear_pending()
+        if self.decoder is not None:
+            self.decoder.close()
+
+    def _clear_pending(self):
         if self.deadline is not None:
             self.deadline.cancel()
             self.deadline = None
@@ -57,6 +67,7 @@ class RealtimeRtpBuffer:
 def tune_realtime_receiver(receiver, loop):
     from aiortc import __version__
     from aiortc.jitterbuffer import JitterFrame
+    from av import AudioFrame
 
     # aiortc 1.17.2 exposes no audio reordering configuration. Keep this
     # integration local to the single voice receiver and reuse its decoder.
@@ -67,16 +78,67 @@ def tune_realtime_receiver(receiver, loop):
         return None
     queue = receiver._RTCRtpReceiver__decoder_queue
     timestamps = receiver._RTCRtpReceiver__timestamp_mapper
+    library = load_opus()
+    decoder = OpusLossDecoder(library) if library is not None else None
 
     def release(packet):
+        nonlocal decoder
         codec = receiver._RTCRtpReceiver__codecs.get(packet.payload_type)
-        if codec is not None and packet._data:
-            frame = JitterFrame(data=packet._data, timestamp=timestamps.map(packet.timestamp))
-            queue.put((codec, frame))
+        if codec is None or not packet._data:
+            return
+        pts = timestamps.map(packet.timestamp)
+        track = receiver.track
+        if decoder is not None and codec.name.lower() == "opus" and track is not None:
+            try:
+                for position, pcm in decoder.decode(packet._data, pts, packet.sequence_number, packet.ssrc):
+                    frame = AudioFrame(format="s16", layout="mono", samples=len(pcm) // 2)
+                    frame.planes[0].update(pcm)
+                    frame.pts = position
+                    frame.sample_rate = SAMPLE_RATE
+                    frame.time_base = Fraction(1, SAMPLE_RATE)
+                    track._queue.put_nowait(frame)
+                return
+            except RuntimeError:
+                decoder.close()
+                decoder = None
+                warnings.warn("Opus recovery unavailable; using the standard decoder", RuntimeWarning)
+        queue.put((codec, JitterFrame(data=packet._data, timestamp=pts)))
 
-    buffer = RealtimeRtpBuffer(loop, release)
+    buffer = RealtimeRtpBuffer(loop, release, decoder=decoder)
     receiver._RTCRtpReceiver__jitter_buffer = buffer
     return buffer
+
+
+def offer_opus_recovery(offer):
+    from aiortc import RTCSessionDescription
+    from aiortc.rtcrtpparameters import RTCRtcpFeedback
+    from aiortc.sdp import SessionDescription
+
+    description = SessionDescription.parse(offer.sdp)
+    for media in description.media:
+        for codec in media.rtp.codecs:
+            if codec.name.lower() == "opus":
+                codec.parameters["useinbandfec"] = 1
+                if not any(f.type == "nack" and not f.parameter for f in codec.rtcpFeedback):
+                    codec.rtcpFeedback.append(RTCRtcpFeedback(type="nack"))
+    return RTCSessionDescription(sdp=str(description), type=offer.type)
+
+
+def enable_opus_retransmission(receiver, answer):
+    from aiortc import __version__
+    from aiortc.rtcrtpreceiver import NackGenerator
+    from aiortc.sdp import SessionDescription
+
+    if __version__ != "1.17.2" or not hasattr(receiver, "_RTCRtpReceiver__nack_generator"):
+        return False
+    description = SessionDescription.parse(answer.sdp)
+    if any(f.type == "nack" and not f.parameter
+           for media in description.media
+           for codec in media.rtp.codecs if codec.name.lower() == "opus"
+           for f in codec.rtcpFeedback):
+        receiver._RTCRtpReceiver__nack_generator = NackGenerator()
+        return True
+    return False
 
 
 class PcmConcealment:

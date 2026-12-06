@@ -11,7 +11,7 @@ EchoRobot 的 Mac 桥接负责手机配对与传输。HachimoDock 给桥接提�
 3. Mac 有 [Homebrew](https://brew.sh/) 时，安装 Python、Whisper 和预备用的本地文本服务。以下步骤在从 GitHub 下载并解压的仓库根目录运行。
 
 ```sh
-brew install python@3.12 whisper-cpp llama.cpp
+brew install python@3.12 whisper-cpp llama.cpp opus
 data="$HOME/.local/share/mini-t-aike"
 mkdir -p "$data/models" "$data/runtime"
 "$(brew --prefix python@3.12)/bin/python3.12" -m venv "$data/realtime-venv"
@@ -29,11 +29,11 @@ command -v llama-server
 say -v '?' | grep Tingting
 ```
 
-需要 Whisper 模型文件存在，桥接才会启动。Qwen 与 Whisper 用于小眼睛模式的单句问答。桌搭的原生语音走 Codex 的实时连接。系统缺 Tingting 时可在 macOS 辅助功能的语音设置里安装。 [Whisper 模型来源](https://github.com/ggml-org/whisper.cpp/tree/master/models) · [Qwen 官方模型](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) · [llama.cpp](https://github.com/ggml-org/llama.cpp)
+需要 Whisper 模型文件存在，桥接才会启动。原生语音依赖 `mac/requirements.txt` 固定的 aiortc 版本。Opus 解码优先加载 PyAV 附带的 libopus，Homebrew 的 Opus 可作为备用。Qwen 与 Whisper 用于小眼睛模式的单句问答。桌搭的原生语音走 Codex 的实时连接。系统缺 Tingting 时可在 macOS 辅助功能的语音设置里安装。 [Whisper 模型来源](https://github.com/ggml-org/whisper.cpp/tree/master/models) · [Qwen 官方模型](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) · [llama.cpp](https://github.com/ggml-org/llama.cpp)
 
 ## 2. 第一次启动
 
-从 EchoRobot Release 下载 `Aike-Mini-T-1.15.apk`，放到仓库的 `mac/` 目录。如果只给已配对的手机升级，直接在手机上覆盖安装 1.15 即可。若仍使用 Mac 提供的下载页面分发 APK，把上述文件放进 `mac/` 并按本页更新启动配置。Mac 接有线、手机接同一个路由器的 Wi-Fi 也可以。用「系统设置 → 网络 → 当前连接 → 详细信息」查看 Mac 的局域网 IPv4 地址，或运行下面的第一条命令。
+从 [EchoRobot 最新 Release](https://github.com/echoxucy-art/EchoRobot/releases/latest) 下载 `Aike-Mini-T-1.17.apk`，放到仓库的 `mac/` 目录，桥接安装页会提供这个文件。Mac 接有线、手机接同一个路由器的 Wi-Fi 也可以。用「系统设置 → 网络 → 当前连接 → 详细信息」查看 Mac 的局域网 IPv4 地址，或运行下面的第一条命令。
 
 ```sh
 ipconfig getifaddr en0 || ipconfig getifaddr en1
@@ -43,6 +43,13 @@ AIKE_BIND_IP=192.168.1.23 bash mac/start-aike.sh
 ```
 
 脚本从 Homebrew 的 PATH 或原来本机的运行库目录找 `llama-server`。默认把文本模型开放在 Mac 自身的 `127.0.0.1:17660`，把手机桥开放在你填的私有地址和端口 18766。终端出现 `Aike installation and pairing page` 后，把它给出的完整地址复制到安卓手机浏览器。
+
+### 已有安装时升级到 1.17
+
+1. 结束正在进行的手机语音会话。从 [1.17 Release](https://github.com/echoxucy-art/EchoRobot/releases/tag/v1.17) 获取新版源码。用 Git 安装的读者可在原项目目录执行 `git pull --ff-only`。用压缩包安装的读者，在原目录替换 `mac/` 里的项目文件，让启动脚本的路径继续有效。
+2. 在项目根目录执行 `"$HOME/.local/share/mini-t-aike/realtime-venv/bin/pip" install -r mac/requirements.txt`。安装好 Opus 后，把新版 APK 放到 `mac/`。
+3. 用原来的地址和启动方式重启桥接。用 LaunchAgent 时运行本页后面的 `launchctl kickstart` 命令。原来的配对串和已下载的模型在 `~/.local/share/mini-t-aike/`，升级时保留这个目录。
+4. 在手机上覆盖安装公开版 1.17，然后从原来的桌搭入口开一条新语音会话。新版 Mac 桥接负责协商 Opus 重传和补偿，手机负责在短等待后开播，并在播放断供时重新缓冲。
 
 ## 3. 配对手机
 
@@ -106,7 +113,7 @@ launchctl print "gui/$(id -u)/local.aikeminit.bridge"
 | 这个会话无法继续 | 在手机新开一条，确认登录可用。桌面端仍打开旧会话时，写入可能冲突。桌面消息仍可从状态和历史里查看。 |
 | 麦克风能复述，Codex 不回复 | 回声验证了录音和手机播放。进入桌搭点「跟爱可说话」，等待接通，核对当前账号语音可用及内置 CLI 存在。不要把唤醒提示音当成接通提示。 |
 | 镜头开了只有预览 | 画面只有在语音已接通时才送图。「前摄 · 实时」出现后问一个明显的视觉问题。持续取景无需每次唤醒。 |
-| 时断时续或卡音 | 先区分字幕晚到、音频卡顿和收音弱。台面去壳测试一次，手机靠近 Wi-Fi，确保 Mac 网络平稳，再对比前后摄开关时的效果。 |
+| 时断时续或卡音 | 先确认 Mac 桥接与手机 APK 都已更新。关闭镜头，等接通后让爱可数到 20，再开第二条会话对比。若仍卡顿，可用 `adb logcat -d -s AikeVoice` 查看手机端收包间隔和重新缓冲记录。 |
 | 模型装好了仍报找不到 | 检查文件名与路径是否和步骤 1 一致。后台启动时 PATH 需要含 `whisper-cli`、`llama-server`。 |
 
 镜头会把选中的帧交给 Codex，麦克风会在通话时将音频交给 Codex。局域网使用 HTTP，限定在可信网络内使用。安装页、配对串、包含会话内容的日志、个人唤醒配置均留在自己的设备。 [Codex App Server 源码](https://github.com/openai/codex/tree/main/codex-rs/app-server) · [HachimoDock 源码](https://github.com/ai-maker-lab/HachimoDock)

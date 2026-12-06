@@ -31,7 +31,7 @@ while IFS= read -r -d '' source; do sources+=("$source"); done < <(find "$source
 cp "$work/dex/classes.dex" "$work/package/"
 (cd "$work/package" && zip -qr "$work/base.apk" classes.dex lib)
 "$MINI_T_BUILD_TOOLS/zipalign" -f 4 "$work/base.apk" "$work/aligned.apk"
-apk=${1:-"$source_dir/../Aike-Mini-T-1.15.apk"}
+apk=${1:-"$source_dir/../Aike-Mini-T-1.17.apk"}
 "$MINI_T_BUILD_TOOLS/apksigner" sign --ks "$MINI_T_KEYSTORE" --ks-pass "file:$MINI_T_KEY_PASSWORD" \
   --ks-key-alias mini-t --min-sdk-version 19 --v1-signing-enabled true --v2-signing-enabled true \
   --v4-signing-enabled false --out "$apk" "$work/aligned.apk"

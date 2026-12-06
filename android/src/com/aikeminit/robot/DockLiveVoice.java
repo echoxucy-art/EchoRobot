@@ -8,8 +8,10 @@ import android.media.AudioTrack;
 import android.media.MediaRecorder;
 import android.media.audiofx.AcousticEchoCanceler;
 import android.os.Handler;
+import android.os.Process;
 import android.os.SystemClock;
 import android.util.Base64;
+import android.util.Log;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -25,7 +27,6 @@ import java.net.URL;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.Charset;
-import java.util.Arrays;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingDeque;
@@ -39,9 +40,10 @@ final class DockLiveVoice {
     private static final String PCM = "application/octet-stream";
     private static final int REPLY_RATE = 24000;
     private static final int BLOCK_MS = 120;
-    private static final int BUFFER_MS = 1000;
-    private static final int PRIME_TIMEOUT_MS = 1250;
-    private static final int PRIME_BYTES = REPLY_RATE * 2 * BUFFER_MS / 1000;
+    private static final int START_BUFFER_MS = 180;
+    private static final int RECOVERY_BUFFER_MS = 1600;
+    private static final int WRITE_BYTES = REPLY_RATE * 2 * 40 / 1000;
+    private static final String LOG_TAG = "AikeVoice";
     private static final byte[] FLUSH = new byte[0];
     private static final Object AUDIO_ROUTE = new Object();
     private final AudioManager audio;
@@ -52,13 +54,15 @@ final class DockLiveVoice {
     private final AtomicBoolean captureStarted = new AtomicBoolean();
     private final AtomicBoolean sendingFrame = new AtomicBoolean();
     private final ExecutorService cameraSender = Executors.newSingleThreadExecutor();
-    private final LinkedBlockingDeque<byte[]> playback = new LinkedBlockingDeque<>(64);
+    private final LinkedBlockingDeque<byte[]> playback = new LinkedBlockingDeque<>(96);
     private volatile String sessionId = "";
     private volatile HttpURLConnection events;
     private volatile AudioRecord microphone;
     private volatile Thread speaker;
     private volatile int pendingVision = -1;
     private volatile boolean serverReady;
+    private volatile boolean replyActive;
+    private volatile int playbackEpoch;
     private long nextLevelUpdate;
 
     interface Listener {
@@ -110,6 +114,7 @@ final class DockLiveVoice {
             }
             events = open("/dock/live/events?session=" + id, false, 11000);
             require(events, 200, "无法接收 Mac 的原生语音。");
+            long lastReceive = 0, lastSend = 0;
             try (BufferedReader stream = reader(events.getInputStream())) {
                 String line;
                 while (!closed.get() && (line = stream.readLine()) != null) {
@@ -122,14 +127,22 @@ final class DockLiveVoice {
                         case "audio":
                             if (pendingVision >= 0) break;
                             byte[] pcm = Base64.decode(event.getString("pcm"), Base64.DEFAULT);
-                            if (pcm.length > 0 && !playback.offerLast(pcm) && playback.peekFirst() != FLUSH) {
-                                playback.pollFirst();
-                                playback.offerLast(pcm);
+                            long now = SystemClock.elapsedRealtime();
+                            long sent = event.optLong("sentAtMs", 0);
+                            if (replyActive && lastReceive > 0 && now - lastReceive >= 240) {
+                                long bridgeGap = sent > 0 && lastSend > 0 ? sent - lastSend : -1;
+                                Log.i(LOG_TAG, "audio gap phoneMs=" + (now - lastReceive) + " bridgeMs=" + bridgeGap);
                             }
+                            lastReceive = now;
+                            lastSend = sent;
+                            queuePlayback(pcm);
                             break;
                         case "flush":
-                            playback.clear();
-                            playback.offerFirst(FLUSH);
+                            String eventReason = event.optString("reason");
+                            if (!"turn.interrupted".equals(eventReason) && !"turn.cancelled".equals(eventReason)
+                                    && !"output_audio_buffer.cleared".equals(eventReason)) eventReason = "server";
+                            clearPlayback(eventReason);
+                            lastReceive = lastSend = 0;
                             break;
                         case "error":
                             reason = event.optString("text", reason);
@@ -137,6 +150,15 @@ final class DockLiveVoice {
                         case "closed":
                             return;
                         case "phase":
+                            String phase = event.optString("value");
+                            if ("speaking".equals(phase)) {
+                                replyActive = true;
+                                lastReceive = lastSend = 0;
+                            } else if ("listening".equals(phase)) {
+                                replyActive = false;
+                            }
+                            publish(event);
+                            break;
                         case "startup":
                         case "transcript":
                         case "scene":
@@ -170,8 +192,27 @@ final class DockLiveVoice {
 
     void holdSpeechForVision(int revision) {
         pendingVision = revision;
-        playback.clear();
-        playback.offerFirst(FLUSH);
+        clearPlayback("vision");
+    }
+
+    private void queuePlayback(byte[] pcm) {
+        if (pcm.length == 0) return;
+        synchronized (playback) {
+            if (!playback.offerLast(pcm) && playback.peekFirst() != FLUSH) {
+                playback.pollFirst();
+                playback.offerLast(pcm);
+                Log.i(LOG_TAG, "audio queue full");
+            }
+        }
+    }
+
+    private void clearPlayback(String reason) {
+        synchronized (playback) {
+            playbackEpoch++;
+            playback.clear();
+            playback.offerFirst(FLUSH);
+        }
+        Log.i(LOG_TAG, "audio cleared reason=" + reason);
     }
 
     void releaseVisionSpeech() {
@@ -361,36 +402,61 @@ final class DockLiveVoice {
     private void play() {
         AudioTrack output = null;
         try {
+            Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO);
             int channels = AudioFormat.CHANNEL_OUT_MONO;
             int format = AudioFormat.ENCODING_PCM_16BIT;
             int minimum = AudioTrack.getMinBufferSize(REPLY_RATE, channels, format);
             if (minimum <= 0) throw new IllegalStateException("Unsupported reply rate");
-            int bufferBytes = Math.max(minimum, PRIME_BYTES);
-            long idleMs = bufferBytes * 1000L / (REPLY_RATE * 2) + 80;
+            int bufferBytes = Math.max(minimum, REPLY_RATE * 2 * START_BUFFER_MS / 1000);
             output = new AudioTrack(AudioManager.STREAM_VOICE_CALL, REPLY_RATE, channels, format,
                     bufferBytes, AudioTrack.MODE_STREAM);
             boolean playing = false;
+            long writtenFrames = 0;
+            int reserveMs = START_BUFFER_MS;
             while (!closed.get()) {
-                byte[] pcm = playing ? playback.pollFirst(idleMs, TimeUnit.MILLISECONDS) : playback.takeFirst();
+                int epoch = playbackEpoch;
+                byte[] pcm = playing ? playback.pollFirst(40, TimeUnit.MILLISECONDS) : playback.takeFirst();
                 if (pcm == FLUSH || pcm == null) {
+                    if (!playing) continue;
+                    if (pcm == null) {
+                        long playedFrames = output.getPlaybackHeadPosition() & 0xffffffffL;
+                        if (playedFrames < writtenFrames) continue;
+                        if (replyActive) {
+                            reserveMs = RECOVERY_BUFFER_MS;
+                            Log.i(LOG_TAG, "audio rebuffer targetMs=" + reserveMs);
+                        }
+                    }
                     output.pause();
                     output.flush();
                     playing = false;
+                    writtenFrames = 0;
                     postVoiceLevel(0);
                     continue;
                 }
-                if (playing) writePlayback(output, pcm, 0, pcm.length);
-                else {
-                    pcm = prime(pcm);
-                    if (pcm == FLUSH || closed.get()) continue;
-                    // Fill the track before play. For short replies, pad the end to
-                    // the driver's minimum so it still starts and drains.
-                    byte[] first = pcm.length < bufferBytes ? Arrays.copyOf(pcm, bufferBytes) : pcm;
-                    writePlayback(output, first, 0, bufferBytes);
-                    if (closed.get()) break;
+                if (epoch != playbackEpoch) continue;
+                if (!playing) {
+                    long primingSince = SystemClock.elapsedRealtime();
+                    pcm = prime(pcm, epoch, reserveMs);
+                    if (pcm == FLUSH || closed.get() || epoch != playbackEpoch) continue;
+                    // The Android 4.4 driver may wait for the full track buffer before starting.
+                    int initialBytes = Math.min(bufferBytes, pcm.length);
+                    writtenFrames = writePlayback(output, pcm, 0, initialBytes, epoch) / 2;
+                    if (initialBytes < bufferBytes) {
+                        byte[] padding = new byte[bufferBytes - initialBytes];
+                        writtenFrames += writePlayback(output, padding, 0, padding.length, epoch) / 2;
+                    }
+                    if (closed.get() || epoch != playbackEpoch) {
+                        output.flush();
+                        writtenFrames = 0;
+                        continue;
+                    }
                     output.play();
                     playing = true;
-                    if (pcm.length > bufferBytes) writePlayback(output, pcm, bufferBytes, pcm.length - bufferBytes);
+                    Log.i(LOG_TAG, "audio start reserveMs=" + pcm.length * 1000 / (REPLY_RATE * 2)
+                            + " primeMs=" + (SystemClock.elapsedRealtime() - primingSince));
+                    writtenFrames += writePlayback(output, pcm, initialBytes, pcm.length - initialBytes, epoch) / 2;
+                } else {
+                    writtenFrames += writePlayback(output, pcm, 0, pcm.length, epoch) / 2;
                 }
                 measureSpeech(pcm);
             }
@@ -421,11 +487,12 @@ final class DockLiveVoice {
         });
     }
 
-    private byte[] prime(byte[] first) throws InterruptedException {
-        ByteArrayOutputStream pcm = new ByteArrayOutputStream(PRIME_BYTES);
+    private byte[] prime(byte[] first, int epoch, int reserveMs) throws InterruptedException {
+        int targetBytes = REPLY_RATE * 2 * reserveMs / 1000;
+        ByteArrayOutputStream pcm = new ByteArrayOutputStream(targetBytes);
         pcm.write(first, 0, first.length);
-        long end = SystemClock.elapsedRealtime() + PRIME_TIMEOUT_MS;
-        while (!closed.get() && pcm.size() < PRIME_BYTES) {
+        long end = SystemClock.elapsedRealtime() + reserveMs + 250;
+        while (!closed.get() && epoch == playbackEpoch && pcm.size() < targetBytes) {
             long remaining = end - SystemClock.elapsedRealtime();
             if (remaining <= 0) break;
             byte[] next = playback.pollFirst(remaining, TimeUnit.MILLISECONDS);
@@ -436,13 +503,15 @@ final class DockLiveVoice {
         return pcm.toByteArray();
     }
 
-    private void writePlayback(AudioTrack output, byte[] pcm, int offset, int length) {
+    private int writePlayback(AudioTrack output, byte[] pcm, int offset, int length, int epoch) {
+        int start = offset;
         int end = offset + length;
-        while (!closed.get() && offset < end) {
-            int count = output.write(pcm, offset, end - offset);
+        while (!closed.get() && epoch == playbackEpoch && offset < end) {
+            int count = output.write(pcm, offset, Math.min(WRITE_BYTES, end - offset));
             if (count <= 0) throw new IllegalStateException("Could not play PCM");
             offset += count;
         }
+        return offset - start;
     }
 
     private void sendAudio(byte[] frame) throws IOException {

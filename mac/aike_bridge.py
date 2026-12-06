@@ -470,7 +470,7 @@ def main():
     parser.add_argument("--token-file", type=Path, default=data / "pair.key")
     parser.add_argument("--whisper-cli", default="whisper-cli")
     parser.add_argument("--whisper-model", type=Path, default=data / "models/ggml-small-q5_1.bin")
-    parser.add_argument("--apk", type=Path, default=Path(__file__).with_name("Aike-Mini-T-1.15.apk"))
+    parser.add_argument("--apk", type=Path, default=Path(__file__).with_name("Aike-Mini-T-1.17.apk"))
     parser.add_argument("--chat-url", default=os.environ.get("AIKE_CHAT_URL", "http://127.0.0.1:17660/v1/chat/completions"))
     parser.add_argument("--chat-model", default=os.environ.get("AIKE_CHAT_MODEL", "qwen2.5-1.5b-instruct"))
     parser.add_argument("--say-voice", default="Tingting")
